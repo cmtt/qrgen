@@ -53,6 +53,7 @@ jobs:
           cargo --version
           rustup show active-toolchain
       - run: cargo test --locked
+      - run: cargo build --no-default-features --locked
 
   msrv:
     runs-on: ubuntu-latest
@@ -61,6 +62,7 @@ jobs:
       - name: Install Rust 1.85 (rust-version in Cargo.toml)
         run: rustup toolchain install 1.85 --profile minimal
       - run: cargo +1.85 test --locked
+      - run: cargo +1.85 build --no-default-features --locked
 
   audit:
     runs-on: ubuntu-latest

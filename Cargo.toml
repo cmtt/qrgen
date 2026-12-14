@@ -1,6 +1,6 @@
 [package]
 name = "qrgen"
-version = "0.2.0"
+version = "0.3.0"
 authors = ["Matthias Thoemmes <thoemmes@gmail.com>"]
 edition = "2021"
 rust-version = "1.85"
@@ -10,13 +10,23 @@ repository = "https://github.com/cmtt/qrgen"
 readme = "README.md"
 keywords = ["qr", "qrcode", "terminal", "cli", "svg"]
 categories = ["command-line-utilities"]
-include = ["src/**/*", "tests/**/*", "README.md", "LICENSE", "CHANGELOG.md"]
+include = ["/src/**/*", "/tests/**/*", "/README.md", "/LICENSE", "/CHANGELOG.md"]
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
+[features]
+default = ["cli"]
+# The command line (clap). Library users take `default-features = false`.
+cli = ["dep:clap"]
+
+[[bin]]
+name = "qrgen"
+path = "src/main.rs"
+required-features = ["cli"]
+
 [dependencies]
 qrcodegen = "1.8"
-clap = { version = "4.6", features = ["derive"] }
+clap = { version = "4.6", features = ["derive"], optional = true }
 
 [dev-dependencies]
 assert_cmd = "2"
@@ -25,3 +35,8 @@ predicates = "3"
 [profile.release]
 lto = true
 codegen-units = 1
+
+[[test]]
+name = "cli"
+path = "tests/cli.rs"
+required-features = ["cli"]

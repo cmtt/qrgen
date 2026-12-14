@@ -1,7 +1,9 @@
 mod render;
 
 use clap::{CommandFactory, Parser, ValueEnum};
+#[cfg(test)]
 use qrcodegen::{QrCode, QrCodeEcc, QrSegment, Version};
+use qrgen::encode;
 use std::io::{self, BufWriter, IsTerminal, Read, Write};
 use std::process::ExitCode;
 
@@ -116,39 +118,6 @@ fn read_input(text: Option<&str>, raw: bool, stdin: &mut impl Read) -> io::Resul
         }
     }
     Ok(buffer)
-}
-
-fn encode(input: &[u8]) -> Result<QrCode, String> {
-    let segs = match std::str::from_utf8(input) {
-        Ok(text) => QrSegment::make_segments(text),
-        Err(_) => vec![QrSegment::make_bytes(input)],
-    };
-    // Mask None picks the lowest-penalty mask; boost_ecl raises the error
-    // correction level as far as it goes without growing the symbol.
-    QrCode::encode_segments_advanced(
-        &segs,
-        QrCodeEcc::Low,
-        Version::MIN,
-        Version::MAX,
-        None,
-        true,
-    )
-    .map_err(|_| format!("input is too long for a QR code: {}", capacity_hint(input)))
-}
-
-/// Describes the input size against the version 40, ECC L limit for the
-/// encoding mode `make_segments` picks for it.
-fn capacity_hint(input: &[u8]) -> String {
-    match std::str::from_utf8(input) {
-        Ok(text) if QrSegment::is_numeric(text) => {
-            format!("{} digits (max 7089)", text.len())
-        }
-        Ok(text) if QrSegment::is_alphanumeric(text) => format!(
-            "{} characters (max 4296 using only 0-9, A-Z, space and $%*+-./:)",
-            text.len()
-        ),
-        _ => format!("{} bytes (max 2953)", input.len()),
-    }
 }
 
 /// Decides whether to paint with colours, following the NO_COLOR and

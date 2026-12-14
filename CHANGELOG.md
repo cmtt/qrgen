@@ -3,6 +3,11 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - 2026-12-14
+
+### Added
+- A library target. `qrgen::encode` makes the same symbol the command prints (lowest-penalty mask, error correction raised as far as the version allows), and `qrgen::QrMatrix` hands the modules (`width`, `is_dark`) to programs that draw them themselves. The command line moved behind a default-on `cli` feature, so a library user takes `default-features = false` and does not build `clap`.
+
 ## [0.2.0] - 2026-10-26
 
 ### Changed (breaking)
