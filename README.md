@@ -99,6 +99,26 @@ The following command generates and displays a generated QR code using [ImageMag
 $ echo "foobar" | qrgen --svg | display -antialias -resample 500% -define filter:support=0 -
 ````
 
+## Library
+
+The encoder behind the command is also a crate. Without the command line (and so without `clap`):
+
+```toml
+qrgen = { version = "0.3", default-features = false }
+```
+
+```rust
+let matrix = qrgen::QrMatrix::encode("https://example.com").expect("fits a QR code");
+for y in 0..matrix.width() {
+    let row: String = (0..matrix.width())
+        .map(|x| if matrix.is_dark(x, y) { '#' } else { ' ' })
+        .collect();
+    println!("{row}");
+}
+```
+
+The matrix has no quiet zone; draw four modules of light around it. `qrgen::encode` returns the underlying `qrcodegen::QrCode` for callers that want it.
+
 ## Troubleshooting scanning
 
 - **Distorted code with `--small`**: the terminal draws `▀▄█` from the font, and they don't fill the cell (e.g. Terminal.app with SF Mono or Menlo). Use the default mode, which needs no glyphs when colours are on.
